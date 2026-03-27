@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>서경한우 도매주문</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
+:root {
+  --red: #C8151B;
+  --red-light: #FFF0F0;
+  --red-mid: #F5C0C0;
+  --bg: #F5F3EF;
+  --card: #FFFFFF;
+  --text: #1A1A1A;
+  --text-sub: #6B6B6B;
+  --text-hint: #A8A8A8;
+  --border: rgba(0,0,0,0.09);
+  --border-strong: rgba(0,0,0,0.18);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  max-width: 390px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ── 헤더 ── */
+.header {
+  background: #1A1A1A;
+  padding: 52px 20px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo-pill {
+  background: var(--red);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+.header-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: white;
+  flex: 1;
+}
+.reset-btn {
+  font-size: 12px;
+  color: #FF7070;
+  border: 0.5px solid #FF5050;
+  border-radius: 6px;
+  padding: 5px 10px;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 500;
+}
+
+/* ── 탭바 ── */
+.tabbar {
+  background: #1A1A1A;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 0.5px solid rgba(255,255,255,0.08);
+  position: sticky;
+  top: 88px;
+  z-index: 99;
+}
+.tabbar::-webkit-scrollbar { display: none; }
+.tab-item {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.45);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  font-family: inherit;
+  transition: color 0.15s;
+  white-space: nowrap;
+}
+.tab-item.active {
+  color: white;
+  border-bottom: 2px solid var(--red);
+}
+
+/* ── 콘텐츠 ── */
+.content {
+  padding: 14px 14px 120px;
+}
+
+.section-header {
+  font-size: 12px;
+  color: var(--text-sub);
+  background: rgba(0,0,0,0.05);
+  padding: 6px 12px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+/* ── 품목 카드 ── */
+.item-card {
+  background: var(--card);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.item-card.has-qty {
+  border-color: var(--red);
+}
+
+.card-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px 10px;
+}
+
+.item-name {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  flex: 1;
+  letter-spacing: -0.3px;
+}
+
+.grade-drop {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-sub);
+  border: 0.5px solid var(--border-strong);
+  border-radius: 7px;
+  padding: 5px 8px;
+  background: var(--bg);
+  font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  max-width: 88px;
+}
+
+.qty-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--bg);
+  border-radius: 20px;
+  padding: 2px;
+  border: 0.5px solid var(--border-strong);
+}
+.qbtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  transition: background 0.1s;
+}
+.qbtn:active { background: rgba(0,0,0,0.08); }
+.qty-num {
+  font-size: 16px;
+  font-weight: 700;
+  min-width: 28px;
+  text-align: center;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+
+/* 가격 배지 */
+.price-row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 0 14px 12px;
+}
+.price-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-sub);
+  border: 0.5px solid var(--border);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.12s;
+}
+.price-badge.selected {
+  background: var(--red);
+  color: white;
+  border-color: var(--red);
+}
+
+/* 소계 바 */
+.subtotal-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--red-light);
+  border-top: 0.5px solid var(--red-mid);
+}
+.subtotal-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red);
+}
+.item-reset {
+  font-size: 11px;
+  color: var(--text-hint);
+  background: white;
+  border: 0.5px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 4px 9px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* ── 하단 장바구니 바 ── */
+.cart-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 390px;
+  background: white;
+  border-top: 0.5px solid var(--border-strong);
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 200;
+}
+.cart-info-wrap {}
+.cart-label { font-size: 12px; color: var(--text-sub); font-weight: 500; }
+.cart-amount { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+.order-btn {
+  background: var(--red);
+  color: white;
+  border: none;
+  padding: 13px 22px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  letter-spacing: -0.3px;
+}
+.order-btn:active { opacity: 0.85; }
+
+/* ── 주문서 ── */
+.summary-card {
+  background: var(--card);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.summary-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-sub);
+  margin-bottom: 12px;
+  letter-spacing: 0.3px;
+}
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 7px 0;
+  border-bottom: 0.5px solid var(--border);
+}
+.summary-item:last-child { border-bottom: none; }
+.s-name { font-size: 14px; font-weight: 500; color: var(--text); }
+.s-grade { font-size: 11px; color: var(--red); font-weight: 600; margin-left: 4px; }
+.s-qty { font-size: 12px; color: var(--text-sub); }
+.s-price { font-size: 14px; font-weight: 700; color: var(--text); }
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background: #1A1A1A;
+  border-radius: 12px;
+  margin-bottom: 6px;
+}
+.total-label { font-size: 14px; color: rgba(255,255,255,0.6); font-weight: 500; }
+.total-amount { font-size: 22px; font-weight: 700; color: white; letter-spacing: -0.5px; }
+.disc-note {
+  font-size: 12px;
+  color: var(--red);
+  font-weight: 600;
+  text-align: center;
+  padding: 8px;
+  background: var(--red-light);
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
+
+.form-card {
+  background: var(--card);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.form-row {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-bottom: 0.5px solid var(--border);
+  min-height: 54px;
+}
+.form-row:last-child { border-bottom: none; }
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  width: 80px;
+  flex-shrink: 0;
+}
+.form-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text);
+  background: transparent;
+  padding: 14px 0;
+  text-align: right;
+}
+.form-input::placeholder { color: var(--text-hint); }
+.form-select {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text);
+  background: transparent;
+  text-align: right;
+  -webkit-appearance: none;
+  cursor: pointer;
+  padding: 14px 0;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 17px;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  letter-spacing: -0.3px;
+  margin-top: 4px;
+}
+.submit-btn:active { opacity: 0.85; }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-hint);
+}
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-text { font-size: 15px; font-weight: 500; }
+.empty-sub { font-size: 13px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-pill">서경한우</div>
+  <span class="header-title">암소 도매 주문</span>
+  <button class="reset-btn" onclick="resetAll()">전체 초기화</button>
+</div>
+
+<div class="tabbar" id="tabbar"></div>
+<div class="content" id="content"></div>
+
+<div class="cart-bar">
+  <div class="cart-info-wrap">
+    <div class="cart-label" id="cart-label">선택 0개 품목</div>
+    <div class="cart-amount" id="cart-amount">₩0</div>
+  </div>
+  <button class="order-btn" onclick="showTab('주문서')">주문서 →</button>
+</div>
+
+<script>
+const CATS = ['구이용','특수부위','갈비특수','정육부위','정육세트','냉동부산물','주문서'];
+const DATA = {
+  '구이용':[
+    {n:'안심',      p:{'1++(9)':133000,'1++(8)':128000,'1++(7)':120000,'1+':114000,'1':101000,'2':81000}},
+    {n:'윗등심',    p:{'1++(9)':105000,'1++(8)':91000,'1++(7)':86000,'1+':77000,'1':65500,'2':48000}},
+    {n:'아랫등심',  p:{'1++(9)':115000,'1++(8)':98000,'1++(7)':91000,'1+':81000,'1':76000,'2':53000}},
+    {n:'등심세트',  p:{'1++(9)':109000,'1++(8)':94000,'1++(7)':88000,'1+':78500,'1':70000,'2':50000}},
+    {n:'채끝',      p:{'1++(9)':114000,'1++(8)':98000,'1++(7)':92000,'1+':81000,'1':76000,'2':54000}},
+  ],
+  '특수부위':[
+    {n:'토시살',         p:{'1++(9)':160000,'1++(8)':153000,'1++(7)':140000,'1+':128000,'1':120000,'2':101000}},
+    {n:'치마살',         p:{'1++(9)':152000,'1++(8)':147000,'1++(7)':137000,'1+':112000,'1':97000,'2':82000}},
+    {n:'부채살',         p:{'1++(9)':109000,'1++(8)':104000,'1++(7)':99000,'1+':92000,'1':74000,'2':63000}},
+    {n:'제비추리',       p:{'1++(9)':95000,'1++(8)':91000,'1++(7)':86000,'1+':83000,'1':72000,'2':63000}},
+    {n:'업진살',         p:{'1++(9)':95000,'1++(8)':91000,'1++(7)':86000,'1+':83000,'1':72000,'2':63000}},
+    {n:'특수부위 마리분',p:{'1++(9)':119500,'1++(8)':114800,'1++(7)':107900,'1+':96500,'1':82500,'2':70500}},
+  ],
+  '갈비특수':[
+    {n:'갈비본살',     p:{'1++(9)':148000,'1++(7)':145000,'1+':140000,'1':130000,'2':100000}},
+    {n:'갈비살(늑간)', p:{'1++(9)':92000,'1++(7)':88000,'1+':83000,'1':73000,'2':65000}},
+    {n:'안창살',       p:{'1++(9)':135000,'1++(7)':130000,'1+':125000,'1':115000,'2':95000}},
+    {n:'냉장 짝갈비',  p:{'1++(9)':24500,'1++(8)':23500,'1++(7)':23000,'1+':22000,'1':20500,'2':18500}},
+  ],
+  '정육부위':[
+    {n:'양지세트', p:{'1++(7)':48000,'1+':45000,'1':43000,'2':37000}},
+    {n:'업진안살', p:{'1++(7)':49900,'1+':47000,'1':45000,'2':40000}},
+    {n:'차돌양지', p:{'1++(7)':49000,'1+':46000,'1':44000,'2':39000}},
+    {n:'설도',     p:{'1++(7)':30500,'1+':30000,'1':28500,'2':27000}},
+    {n:'설깃',     p:{'1++(7)':30500,'1+':30000,'1':28500,'2':27000}},
+    {n:'앞다리',   p:{'1++(7)':30500,'1+':30000,'1':28500,'2':26000}},
+    {n:'목심',     p:{'1++(7)':28000,'1+':27000,'1':26000,'2':25000}},
+    {n:'사태',     p:{'1++(7)':26500,'1+':25500,'1':24500,'2':22500}},
+    {n:'우둔',     p:{'등급무관':32000}},
+    {n:'꾸리살',   p:{'등급무관':33000}},
+    {n:'홍두깨',   p:{'등급무관':35000}},
+  ],
+  '정육세트':[
+    {n:'정육 마리분(전체)',    p:{'1++(7)':31900,'1+':31100,'1':30000,'2':28200}},
+    {n:'정육마리분(일부제외)', p:{'1++(7)':29400,'1+':28700,'1':26400,'2':24500}},
+    {n:'냉동 우삼겹',          p:{'등급무관':27000}},
+    {n:'냉동 차돌박이',        p:{'1++(9)':50000,'1++(8)':48000,'1':44000,'2':38000}},
+  ],
+  '냉동부산물':[
+    {n:'사골',    p:{'단가':1800}},
+    {n:'잡뼈',    p:{'단가':1000}},
+    {n:'꼬리반골',p:{'단가':3000}},
+    {n:'잡육',    p:{'단가':15000}},
+    {n:'도가니',  p:{'단가':11000}},
+    {n:'스지',    p:{'단가':11000}},
+    {n:'우족',    p:{'단가':3000}},
+  ],
+};
+
+let state = {};
+let curTab = '구이용';
+
+function key(c,n){ return c+'|'+n; }
+function getS(c,n){
+  const k=key(c,n);
+  if(!state[k]){
+    const grades=Object.keys(DATA[c].find(i=>i.n===n).p);
+    state[k]={grade:grades[0],qty:0};
+  }
+  return state[k];
+}
+
+function setGrade(c,n,g){ getS(c,n).grade=g; render(); updateCart(); }
+function add(c,n){ getS(c,n).qty++; render(); updateCart(); }
+function sub(c,n){ const s=getS(c,n); if(s.qty>0)s.qty--; render(); updateCart(); }
+function resetItem(c,n){ getS(c,n).qty=0; render(); updateCart(); }
+function resetAll(){
+  if(!confirm('전체 선택을 초기화할까요?')) return;
+  state={}; render(); updateCart();
+}
+
+function cartItems(){
+  return Object.entries(state)
+    .filter(([,s])=>s.qty>0)
+    .map(([k,s])=>{
+      const [c,n]=k.split('|');
+      const price=DATA[c].find(i=>i.n===n).p[s.grade];
+      return {c,n,grade:s.grade,qty:s.qty,price,total:price*s.qty};
+    });
+}
+
+function updateCart(){
+  const items=cartItems();
+  const total=items.reduce((a,i)=>a+i.total,0);
+  document.getElementById('cart-label').textContent=`선택 ${items.length}개 품목`;
+  document.getElementById('cart-amount').textContent='₩'+total.toLocaleString();
+}
+
+function showTab(t){ curTab=t; renderTabs(); render(); }
+
+function renderTabs(){
+  document.getElementById('tabbar').innerHTML=CATS.map(c=>
+    `<div class="tab-item${c===curTab?' active':''}" onclick="showTab('${c}')">${c==='주문서'?'🛒 주문서':c}</div>`
+  ).join('');
+}
+
+function render(){
+  const el=document.getElementById('content');
+  if(curTab==='주문서'){ renderOrder(el); return; }
+  const items=DATA[curTab];
+  let h=`<div class="section-header">📦 ${curTab} — kg당 가격 (원)</div>`;
+  items.forEach(item=>{
+    const grades=Object.keys(item.p);
+    const s=getS(curTab,item.n);
+    const price=item.p[s.grade]||item.p[grades[0]];
+    const tot=price*s.qty;
+    const hasQ=s.qty>0;
+    const esc=item.n.replace(/'/g,"\\'");
+    const cat=curTab.replace(/'/g,"\\'");
+
+    h+=`<div class="item-card${hasQ?' has-qty':''}">
+      <div class="card-main">
+        <span class="item-name">${item.n}</span>`;
+
+    if(grades.length>1){
+      h+=`<select class="grade-drop" onchange="setGrade('${cat}','${esc}',this.value)">`;
+      grades.forEach(g=>{ h+=`<option value="${g}"${g===s.grade?' selected':''}>${g}</option>`; });
+      h+=`</select>`;
+    } else {
+      h+=`<span style="font-size:12px;color:var(--text-hint);margin-right:4px">${grades[0]}</span>`;
+    }
+
+    h+=`<div class="qty-ctrl">
+          <button class="qbtn" onclick="sub('${cat}','${esc}')">−</button>
+          <span class="qty-num">${s.qty}</span>
+          <button class="qbtn" onclick="add('${cat}','${esc}')">+</button>
+        </div>
+      </div>
+      <div class="price-row">`;
+
+    grades.forEach(g=>{
+      h+=`<button class="price-badge${g===s.grade?' selected':''}" onclick="setGrade('${cat}','${esc}','${g}')">${g} ${item.p[g].toLocaleString()}</button>`;
+    });
+
+    h+=`</div>`;
+
+    if(hasQ){
+      h+=`<div class="subtotal-bar">
+        <span class="subtotal-text">소계 ₩${tot.toLocaleString()} · ${s.qty}kg</span>
+        <button class="item-reset" onclick="resetItem('${cat}','${esc}')">초기화</button>
+      </div>`;
+    }
+    h+=`</div>`;
+  });
+  el.innerHTML=h;
+}
+
+function renderOrder(el){
+  const items=cartItems();
+  if(!items.length){
+    el.innerHTML=`<div class="empty-state">
+      <div class="empty-icon">🛒</div>
+      <div class="empty-text">장바구니가 비어있습니다</div>
+      <div class="empty-sub">품목 탭에서 수량을 선택해주세요</div>
+    </div>`;
+    return;
+  }
+  const total=items.reduce((a,i)=>a+i.total,0);
+  const disc=Math.round(total*0.98);
+
+  let h=`<div class="summary-card">
+    <div class="summary-title">주문 품목</div>`;
+  items.forEach(i=>{
+    h+=`<div class="summary-item">
+      <div><span class="s-name">${i.n}</span><span class="s-grade">${i.grade}</span><br>
+      <span class="s-qty">${i.qty}kg × ₩${i.price.toLocaleString()}</span></div>
+      <span class="s-price">₩${i.total.toLocaleString()}</span>
+    </div>`;
+  });
+  h+=`</div>
+  <div class="total-row">
+    <span class="total-label">합계</span>
+    <span class="total-amount">₩${total.toLocaleString()}</span>
+  </div>
+  <div class="disc-note">💳 계좌이체 선입금 2% 할인 → ₩${disc.toLocaleString()}</div>
+  <div class="form-card">
+    <div class="form-row"><span class="form-label">사업자명</span><input id="f-biz" class="form-input" placeholder="상호명" /></div>
+    <div class="form-row"><span class="form-label">담당자</span><input id="f-name" class="form-input" placeholder="이름" /></div>
+    <div class="form-row"><span class="form-label">연락처</span><input id="f-phone" class="form-input" type="tel" placeholder="010-0000-0000" /></div>
+    <div class="form-row"><span class="form-label">배송지</span><input id="f-addr" class="form-input" placeholder="주소" /></div>
+    <div class="form-row"><span class="form-label">납품일</span><input id="f-date" class="form-input" type="date" /></div>
+    <div class="form-row"><span class="form-label">결제</span>
+      <select id="f-pay" class="form-select">
+        <option>계좌이체 (2% 할인)</option>
+        <option>카드결제</option>
+        <option>현금</option>
+      </select>
+    </div>
+    <div class="form-row" style="align-items:flex-start;padding-top:12px;padding-bottom:12px">
+      <span class="form-label" style="padding-top:2px">요청사항</span>
+      <textarea id="f-note" class="form-input" rows="2" placeholder="포장 방식, 스팩 등" style="resize:none;text-align:left;padding-left:8px"></textarea>
+    </div>
+  </div>
+  <button class="submit-btn" onclick="submitOrder()">주문 접수하기</button>`;
+  el.innerHTML=h;
+}
+
+function submitOrder(){
+  const biz=(document.getElementById('f-biz')||{}).value||'';
+  const phone=(document.getElementById('f-phone')||{}).value||'';
+  if(!biz.trim()||!phone.trim()){ alert('사업자명과 연락처를 입력해주세요.'); return; }
+  const items=cartItems();
+  const total=items.reduce((a,i)=>a+i.total,0);
+  alert(`✅ 주문 접수 완료!\n\n${biz} · ${phone}\n합계 ₩${total.toLocaleString()}\n\n담당자가 곧 연락드리겠습니다.\n📞 031-635-8222`);
+}
+
+renderTabs();
+render();
+</script>
+</body>
+</html>
